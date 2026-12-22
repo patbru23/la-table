@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FF6B4A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="La Tablée">
+<link rel="manifest" id="pwaManifestLink">
+<title>La Tablée - Idées repas, desserts, budget &amp; courses</title>
+<style>
+  :root {
+    --primary: #FF6B4A;
+    --primary-dark: #E55333;
+    --secondary: #2EC4B6;
+    --bg: #F8F9FA;
+    --card: #FFFFFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --danger: #EF4444;
+    --warn: #F59E0B;
+    --success: #10B981;
+    --shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+  header {
+    background: var(--card);
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  header h1 { font-size: 1.25rem; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+  .badge-mode { background: #FFF0EC; color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+  .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  h2 { font-size: 1.05rem; margin-bottom: 8px; color: var(--text); }
+  p.sub { font-size: 0.84rem; color: var(--muted); margin-bottom: 12px; line-height: 1.35; }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .mode-btn {
+    border: 2px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.85rem;
+    transition: 0.15s;
+  }
+  .mode-btn span { display: block; font-size: 1.3rem; margin-bottom: 4px; }
+  .mode-btn.active { border-color: var(--primary); background: #FFF5F2; color: var(--primary); }
+  .group-count-box {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: #F3F4F6;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+  .group-count-box.visible { display: flex; }
+  .counter-controls { display: flex; align-items: center; gap: 10px; }
+  .counter-btn {
+    width: 30px; height: 30px; border-radius: 50%; border: none;
+    background: var(--primary); color: #fff; font-weight: bold; font-size: 1.1rem; cursor: pointer;
+  }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chip {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    background: #F9FAFB;
+    cursor: pointer;
+    user-select: none;
+    transition: 0.15s;
+  }
+  .chip.active-fridge { background: #E6F8F6; border-color: var(--secondary); color: #0F766E; font-weight: 600; }
+  .chip.pref-rare { background: #FEF3C7; border-color: var(--warn); color: #92400E; font-weight: 600; }
+  .chip.pref-hate { background: #FEE2E2; border-color: var(--danger); color: #B91C1C; font-weight: 700; text-decoration: line-through; }
+  .chip.active-allergy { background: #FEE2E2; border-color: var(--danger); color: #B91C1C; font-weight: 700; }
+
+  .legend-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+
+  .input-row { display: flex; gap: 8px; margin-top: 8px; }
+  input[type="text"], input[type="number"], input[type="url"], textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.92rem;
+    background: #fff;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+  button.btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.btn-secondary { background: var(--secondary); }
+  button.btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+  button.btn-full { width: 100%; padding: 12px; font-size: 0.98rem; margin-top: 8px; }
+
+  .budget-box {
+    background: #FFF5F2;
+    border: 1px solid #FED7CC;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .budget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .budget-value { color: var(--primary); font-weight: 800; }
+
+  .store-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+  .store-btn {
+    border: 2px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    padding: 9px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.82rem;
+    transition: 0.15s;
+  }
+  .store-btn.active { border-color: var(--secondary); background: #E6F8F6; color: #0F766E; font-weight: 700; }
+  .store-meta { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .loyalty-box { margin-top: 10px; border: 1px dashed var(--border); border-radius: 12px; padding: 10px 12px; background: #F9FAFB; }
+  .loyalty-toggle { width: 100%; background: none; border: none; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.84rem; color: var(--text); cursor: pointer; padding: 0; }
+  .loyalty-panel { display: none; margin-top: 10px; }
+  .loyalty-panel.open { display: block; }
+  .loyalty-pill { display: inline-block; background: #E6F8F6; color: #0F766E; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 8px; margin-left: 6px; }
+
+  .course-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #E5E7EB;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .course-pill {
+    border: none;
+    background: transparent;
+    padding: 8px 4px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .course-pill.active { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+  .voter-banner {
+    background: #EEF2FF;
+    color: #3730A3;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .recipe-card {
+    background: var(--card);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    border: 1px solid var(--border);
+  }
+  .recipe-hero {
+    height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    position: relative;
+    padding: 16px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .recipe-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+  .recipe-hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.55) 100%); z-index: 2; }
+  .recipe-emoji { font-size: 4.2rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25)); z-index: 0; }
+  .recipe-meta-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 3; }
+  .pill { background: rgba(0,0,0,0.62); backdrop-filter: blur(4px); color: #fff; padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+  .course-tag-hero { position: absolute; bottom: 12px; left: 12px; background: rgba(255,255,255,0.95); color: #1F2937; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 800; z-index: 3; }
+  .fav-btn { position: absolute; bottom: 12px; right: 12px; background: #fff; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.2); z-index: 3; display: flex; align-items: center; justify-content: center; }
+  .recipe-body { padding: 16px; }
+  .recipe-title { font-size: 1.22rem; font-weight: 800; margin-bottom: 6px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .fridge-match { display: inline-block; background: #E6F8F6; color: #0F766E; font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+  .rare-badge { display: inline-block; background: #FEF3C7; color: #92400E; font-size: 0.78rem; font-weight: 700; padding: 3px 8px; border-radius: 8px; }
+  .overbudget-pill { font-size: 0.70rem; background: #FEE2E2; color: #B91C1C; padding: 2px 6px; border-radius: 6px; margin-left: 4px; font-weight: 700; }
+  .ing-editor-box { background: #F9FAFB; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin: 6px 0 10px; }
+  .ing-editor-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .ing-editor-row input { padding: 6px 8px !important; font-size: 0.82rem !important; }
+  .ing-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .ing-tag { font-size: 0.8rem; padding: 4px 9px; border-radius: 8px; background: #F3F4F6; color: #374151; }
+  .ing-tag.in-fridge { background: #D1FAE5; color: #065F46; font-weight: 600; }
+  .batch-toggle { display: flex; align-items: center; justify-content: space-between; background: #F9FAFB; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; font-size: 0.84rem; }
+  .swipe-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .btn-pass { background: #FEE2E2; color: #B91C1C; border: none; padding: 14px; border-radius: 14px; font-weight: 800; font-size: 1rem; cursor: pointer; }
+  .btn-like { background: #D1FAE5; color: #065F46; border: none; padding: 14px; border-radius: 14px; font-weight: 800; font-size: 1rem; cursor: pointer; }
+
+  .summary-bar { display: flex; justify-content: space-between; background: #1F2937; color: #fff; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; font-size: 0.88rem; gap: 8px; }
+  .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item.owned .shop-name { text-decoration: line-through; color: var(--muted); }
+  .jai-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+  .shop-item.owned .jai-btn { background: var(--success); color: #fff; border-color: var(--success); }
+
+  .selected-meal-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  .selected-meal-row:last-child { border-bottom: none; }
+  .meal-info-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .meal-thumb-wrap { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; position: relative; background: #F3F4F6; }
+  .meal-thumb-img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .batch-pill { font-size: 0.72rem; background: #FEF3C7; color: #92400E; padding: 2px 6px; border-radius: 6px; margin-left: 6px; font-weight: 700; }
+  .dessert-pill { font-size: 0.72rem; background: #FCE7F3; color: #9D174D; padding: 2px 6px; border-radius: 6px; margin-left: 6px; font-weight: 700; }
+  .qty-pill { font-size: 0.72rem; background: #EEF2FF; color: #3730A3; padding: 2px 6px; border-radius: 6px; margin-left: 6px; font-weight: 700; }
+
+  .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .sub-tab { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: #F9FAFB; font-weight: 700; font-size: 0.85rem; cursor: pointer; text-align: center; }
+  .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .period-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .period-btn { border: 2px solid var(--border); background: var(--card); border-radius: 10px; padding: 9px 6px; text-align: center; cursor: pointer; font-weight: 700; font-size: 0.8rem; color: var(--text); }
+  .period-btn.active { border-color: var(--primary); background: #FFF5F2; color: var(--primary); }
+  .plan-options { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
+  .plan-opt-row { display: flex; align-items: center; justify-content: space-between; background: #F9FAFB; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.85rem; gap: 8px; }
+  .plan-opt-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; flex: 1; }
+  .plan-opt-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+  .plan-day-card { background: var(--card); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+  .plan-day-header { font-weight: 800; font-size: 0.92rem; color: var(--primary); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .plan-slot-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid var(--border); }
+  .plan-slot-row:first-of-type { border-top: none; padding-top: 2px; }
+  .plan-slot-label { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; display: block; margin-bottom: 2px; }
+  .plan-slot-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .slot-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); background: #F9FAFB; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+  .slot-btn.del { color: var(--danger); }
+
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px; z-index: 30;
+  }
+  .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 600; color: var(--muted); cursor: pointer; position: relative; }
+  .nav-item span.icon { font-size: 1.25rem; }
+  .nav-item.active { color: var(--primary); }
+  .nav-badge { position: absolute; top: -2px; right: 16%; background: var(--primary); color: #fff; font-size: 0.65rem; padding: 1px 5px; border-radius: 10px; }
+
+  .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 50; max-width: 90%; text-align: center; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍽️ La Tablée</h1>
+  <div class="badge-mode" id="headerModeBadge">Solo · 1 pers.</div>
+</header>
+
+<div class="container">
+
+  <!-- ONGLET 1 : FRIGO, GOUTS & BUDGET -->
+  <section id="sec-fridge" class="section active">
+    <div class="card">
+      <h2>1. Qui mange ?</h2>
+      <div class="mode-grid">
+        <div class="mode-btn active" onclick="setMode('solo')" id="mode-solo"><span>🧑</span>Solo</div>
+        <div class="mode-btn" onclick="setMode('duo')" id="mode-duo"><span>🧑‍🤝‍🧑</span>Duo</div>
+        <div class="mode-btn" onclick="setMode('group')" id="mode-group"><span>🏠</span>Coloc / Groupe</div>
+      </div>
+      <div class="group-count-box" id="groupCountBox">
+        <span style="font-weight:600; font-size:0.9rem;">Nombre de personnes :</span>
+        <div class="counter-controls">
+          <button class="counter-btn" type="button" onclick="changeGroupCount(-1)">-</button>
+          <strong id="groupCountVal" style="font-size:1.1rem;">3</strong>
+          <button class="counter-btn" type="button" onclick="changeGroupCount(1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Dans mon frigo &amp; placard</h2>
+      <p class="sub">Sélectionne ou ajoute ce que tu as déjà avant de faire les courses.</p>
+      <div class="input-row">
+        <input type="text" id="fridgeInput" placeholder="Ex: œufs, riz, pommes, chocolat..." onkeypress="if(event.key==='Enter') addFridgeItem()">
+        <button class="btn btn-secondary" type="button" onclick="addFridgeItem()">Ajouter</button>
+      </div>
+      <div class="chip-group" id="fridgeChips"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Mes préférences alimentaires</h2>
+      <p class="sub">Clique <strong>1 fois</strong> pour « Pas trop fan » ou <strong>2 fois</strong> pour « Je déteste ».</p>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#E5E7EB;"></span>Normal</span>
+        <span><span class="legend-dot" style="background:#F59E0B;"></span>Pas fan</span>
+        <span><span class="legend-dot" style="background:#EF4444;"></span>Je déteste</span>
+      </div>
+      <div class="chip-group" id="prefChips"></div>
+      <div class="input-row">
+        <input type="text" id="prefInput" placeholder="Autre aliment..." onkeypress="if(event.key==='Enter') addCustomPref()">
+        <button class="btn btn-outline" type="button" onclick="addCustomPref()">Ajouter</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Allergies (blocage strict)</h2>
+      <div class="chip-group" id="allergyChips"></div>
+    </div>
+
+    <div class="card">
+      <h2>5. Mon budget mensuel (foyer)</h2>
+      <p class="sub">Ajuste ton budget global pour le mois. Toutes les recettes restent visibles même si elles dépassent.</p>
+      <div class="budget-box" style="margin-bottom:0;">
+        <div class="budget-header">
+          <span>Budget max / mois :</span>
+          <span class="budget-value" id="budgetLabelMain">Sans limite</span>
+        </div>
+        <input type="range" id="budgetSliderMain" min="100" max="1050" step="25" value="1050" oninput="onBudgetSliderChange(this.value)">
+        <div id="budgetSubInfo" style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Aucune limite appliquée.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>6. Où fais-tu tes courses ?</h2>
+      <p class="sub">Choisis ton ou tes magasins pour ajuster l'estimation du budget et du planning.</p>
+      <div class="store-grid" id="storeGrid"></div>
+      <div class="loyalty-box">
+        <button class="loyalty-toggle" type="button" onclick="toggleLoyaltyPanel()">
+          <span>💳 Carte fidélité &amp; promos (optionnel)<span class="loyalty-pill" id="loyaltyBadge">0%</span></span>
+          <span id="loyaltyChevron">▾</span>
+        </button>
+        <div class="loyalty-panel" id="loyaltyPanel">
+          <p class="sub" style="margin-bottom:8px;">Sans mot de passe : garde juste un repère de carte/drive et une remise estimée.</p>
+          <input type="text" id="loyaltyCardInput" placeholder="N° carte ou repère (ex: Lidl Plus / Drive)" style="margin-bottom:8px;" oninput="onLoyaltyChange()">
+          <select id="loyaltyPromoSelect" onchange="onLoyaltyChange()">
+            <option value="0">Aucune remise promo (0 %)</option>
+            <option value="0.05">Avantages / coupons (-5 %)</option>
+            <option value="0.10">Grosse promo du moment (-10 %)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-full" type="button" onclick="switchTab('sec-swipe')">Découvrir plats &amp; desserts →</button>
+  </section>
+
+  <!-- ONGLET 2 : SWIPE REPAS -->
+  <section id="sec-swipe" class="section">
+    <div class="course-filter-bar">
+      <button class="course-pill active" type="button" id="filter-all" onclick="setCourseFilter('all')">🍽️ Tout</button>
+      <button class="course-pill" type="button" id="filter-plat" onclick="setCourseFilter('plat')">🥘 Plats</button>
+      <button class="course-pill" type="button" id="filter-dessert" onclick="setCourseFilter('dessert')">🍰 Desserts</button>
+    </div>
+
+    <div id="voterBanner" class="voter-banner" style="display:none;">
+      <span id="voterLabel">Tour de : Personne 1</span>
+      <button class="btn" type="button" style="padding:5px 10px; font-size:0.8rem;" onclick="nextVoter()">Suivant →</button>
+    </div>
+
+    <div id="swipeContainer"></div>
+  </section>
+
+  <!-- ONGLET 3 : PLANNING -->
+  <section id="sec-plan" class="section">
+    <div class="card">
+      <h2>📅 Générer mon planning</h2>
+      <p class="sub">Crée automatiquement tes repas et desserts selon tes goûts, tes allergies et ton budget.</p>
+      <div class="period-grid">
+        <button class="period-btn active" type="button" id="period-7" onclick="selectPlanPeriod(7)">1 semaine<br><small>7 jours</small></button>
+        <button class="period-btn" type="button" id="period-14" onclick="selectPlanPeriod(14)">15 jours<br><small>14 jours</small></button>
+        <button class="period-btn" type="button" id="period-30" onclick="selectPlanPeriod(30)">1 mois<br><small>30 jours</small></button>
+      </div>
+      <div class="input-row" style="align-items:center; margin-bottom:8px;">
+        <span style="font-size:0.84rem; font-weight:600; white-space:nowrap;">Autre durée (1 à 31 j) :</span>
+        <input type="number" id="planCustomDays" min="1" max="31" value="7" oninput="onCustomDaysInput(this.value)">
+      </div>
+      <div class="plan-options">
+        <div class="plan-opt-row">
+          <label><input type="checkbox" id="planIncludeBoth"> 🌗 Midi &amp; Soir (sinon 1 plat / jour)</label>
+        </div>
+        <div class="plan-opt-row">
+          <label><input type="checkbox" id="planIncludeDesserts" checked onchange="document.getElementById('planDessertOpts').style.display = this.checked ? 'flex' : 'none'"> 🍰 Inclure des desserts</label>
+        </div>
+        <div class="plan-opt-row" id="planDessertOpts">
+          <span style="font-weight:600;">Desserts :</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="planDessertCount" style="width:auto; padding:6px 8px; font-size:0.82rem;">
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            </select>
+            <select id="planDessertMode" style="width:auto; padding:6px 8px; font-size:0.82rem;">
+              <option value="day">/ jour</option><option value="meal">/ repas</option>
+            </select>
+          </div>
+        </div>
+        <div class="plan-opt-row">
+          <label><input type="checkbox" id="planNoRepeat" checked> 🔀 Éviter les répétitions</label>
+        </div>
+      </div>
+      <button class="btn btn-full" type="button" onclick="generateMealPlan()">✨ Générer mon planning</button>
+    </div>
+
+    <div id="planSummaryContainer" style="display:none;">
+      <div class="summary-bar">
+        <div>Durée : <strong id="planSumDays">0 j</strong></div>
+        <div>Plats : <strong id="planSumPlats">0</strong> · Desserts : <strong id="planSumDesserts">0</strong></div>
+        <div>Total : <strong id="planSumCost">0.00 €</strong></div>
+      </div>
+      <button class="btn btn-secondary btn-full" type="button" style="margin-top:0; margin-bottom:12px;" onclick="sendPlanToShoppingList()">🛒 Envoyer vers la liste de courses</button>
+    </div>
+    <div id="planResultsContainer">
+      <div class="card"><p class="sub" style="margin:0;">Choisis une période puis clique sur <strong>Générer mon planning</strong>.</p></div>
+    </div>
+  </section>
+
+  <!-- ONGLET 4 : RECETTES -->
+  <section id="sec-add" class="section">
+    <div class="card">
+      <h2>Ajouter une recette</h2>
+      <div class="sub-tabs">
+        <div class="sub-tab active" id="tabImportBtn" onclick="toggleAddMode('import')">🔗 Importer</div>
+        <div class="sub-tab" id="tabManualBtn" onclick="toggleAddMode('manual')">✍️ Créer</div>
+      </div>
+      <div id="addImportView">
+        <select id="importCourseType" style="margin-bottom:8px;">
+          <option value="plat">🥘 Plat principal</option>
+          <option value="dessert">🍰 Dessert</option>
+        </select>
+        <input type="text" id="importUrl" placeholder="Lien de la recette (facultatif)" style="margin-bottom:8px;">
+        <input type="text" id="importTitle" placeholder="Nom de la recette" style="margin-bottom:8px;">
+        <input type="url" id="importImage" placeholder="URL d'image (facultatif)" style="margin-bottom:8px;">
+        <textarea id="importRawIng" rows="3" placeholder="Ingrédients (un par ligne)..."></textarea>
+        <button class="btn btn-full" type="button" onclick="importRecipe()">Importer la recette</button>
+      </div>
+      <div id="addManualView" style="display:none;">
+        <select id="manCourseType" style="margin-bottom:8px;">
+          <option value="plat">🥘 Plat principal</option>
+          <option value="dessert">🍰 Dessert</option>
+        </select>
+        <input type="text" id="manTitle" placeholder="Nom de la recette" style="margin-bottom:8px;">
+        <input type="url" id="manImage" placeholder="URL d'image (facultatif)" style="margin-bottom:8px;">
+        <div class="input-row" style="margin-bottom:8px;">
+          <input type="number" id="manTime" placeholder="Temps (min)" value="20">
+          <input type="number" id="manPrice" placeholder="Prix / pers (€)" step="0.5" value="3.5">
+        </div>
+        <div class="input-row">
+          <input type="text" id="manIngInput" placeholder="Ajouter un ingrédient..." onkeypress="if(event.key==='Enter') addManualIng()">
+          <button class="btn btn-secondary" type="button" onclick="addManualIng()">+</button>
+        </div>
+        <div class="chip-group" id="manIngList" style="margin:8px 0;"></div>
+        <button class="btn btn-full" type="button" onclick="saveManualRecipe()">Enregistrer la recette</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>❤️ Mes recettes sauvegardées</h2>
+      <div id="favoritesList"><p class="sub">Aucune recette en favori pour le moment.</p></div>
+    </div>
+
+    <div class="card">
+      <h2>📚 Toutes mes recettes</h2>
+      <p class="sub" id="budgetRecipesSub">Toutes les recettes en libre accès. Clique sur ✏️ pour remplacer un ingrédient.</p>
+      <div id="budgetRecipesList"></div>
+    </div>
+  </section>
+
+  <!-- ONGLET 5 : LISTE DE COURSES -->
+  <section id="sec-shop" class="section">
+    <div class="summary-bar">
+      <div>Repas : <strong id="sumMealsCount">0</strong></div>
+      <div>Personnes : <strong id="sumPeopleCount">1</strong></div>
+      <div>Budget est. : <strong id="sumBudget">0.00 €</strong></div>
+    </div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0;">Plats &amp; desserts validés</h2>
+        <button class="btn btn-outline" type="button" style="padding:4px 8px; font-size:0.78rem;" onclick="clearSelection()">Tout vider</button>
+      </div>
+      <div id="selectedMealsList"><p class="sub">Aucun repas sélectionné.</p></div>
+    </div>
+    <div class="card">
+      <h2>Liste de courses automatique</h2>
+      <p class="sub">Coche ou clique sur <strong>J'ai</strong> pour rayer ce que tu possèdes déjà.</p>
+      <div id="shoppingListContainer"><p class="sub">Ta liste apparaîtra ici dès que tu valideras une recette.</p></div>
+    </div>
+    <div class="card">
+      <h2>Partager le menu &amp; les courses</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-secondary" type="button" onclick="sharePlan('whatsapp')">💬 WhatsApp</button>
+        <button class="btn" type="button" onclick="sharePlan('copy')">📋 Copier</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast">Message</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" type="button" onclick="switchTab('sec-fridge')" id="nav-sec-fridge"><span class="icon">🧊</span>Frigo</button>
+  <button class="nav-item" type="button" onclick="switchTab('sec-swipe')" id="nav-sec-swipe"><span class="icon">🔥</span>Découvrir</button>
+  <button class="nav-item" type="button" onclick="switchTab('sec-plan')" id="nav-sec-plan"><span class="icon">📅</span>Planning</button>
+  <button class="nav-item" type="button" onclick="switchTab('sec-add')" id="nav-sec-add"><span class="icon">➕</span>Recettes</button>
+  <button class="nav-item" type="button" onclick="switchTab('sec-shop')" id="nav-sec-shop"><span class="icon">🛒</span>Courses<span class="nav-badge" id="shopBadge">0</span></button>
+</nav>
+
+<script>
+const DEFAULT_RECIPES = [
+  { id: 1, course: "plat", title: "Omelette champignons & fines herbes", time: 10, price: 1.4, emoji: "🍳", color: "#F59E0B", image: "https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["œufs"], ingredients: ["œufs", "champignons", "beurre", "ciboulette"] },
+  { id: 2, course: "plat", title: "Pâtes carbonara express", time: 15, price: 1.6, emoji: "🍝", color: "#EF4444", image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=800&q=80", tags: ["viande", "porc"], allergens: ["gluten", "œufs", "lactose"], ingredients: ["pâtes", "lardons", "œufs", "parmesan"] },
+  { id: 3, course: "plat", title: "Riz cantonais maison", time: 20, price: 1.5, emoji: "🍚", color: "#10B981", image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80", tags: ["viande", "porc"], allergens: ["œufs"], ingredients: ["riz", "œufs", "petits pois", "jambon", "sauce soja"] },
+  { id: 4, course: "plat", title: "Dhal de lentilles corail & coco", time: 25, price: 1.3, emoji: "🍲", color: "#D97706", image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["lentilles corail", "lait de coco", "tomates concassées", "oignon", "curry"] },
+  { id: 5, course: "plat", title: "Croque-monsieur croustillant", time: 12, price: 1.5, emoji: "🥪", color: "#F97316", image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=800&q=80", tags: ["viande", "porc", "fromage"], allergens: ["gluten", "lactose"], ingredients: ["pain de mie", "jambon", "fromage râpé", "beurre"] },
+  { id: 6, course: "plat", title: "Poulet curry & riz basmati", time: 25, price: 2.6, emoji: "🍛", color: "#EAB308", image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80", tags: ["viande"], allergens: [], ingredients: ["blanc de poulet", "riz", "lait de coco", "curry", "oignon"] },
+  { id: 7, course: "plat", title: "Saumon poêlé & courgettes", time: 20, price: 4.2, emoji: "🐟", color: "#EC4899", image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80", tags: ["poisson"], allergens: ["poisson"], ingredients: ["pavé de saumon", "courgette", "citron", "huile d'olive"] },
+  { id: 8, course: "plat", title: "Chili sin carne rapide", time: 25, price: 1.6, emoji: "🌶️", color: "#DC2626", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["haricots rouges", "maïs", "tomates concassées", "oignon", "riz"] },
+  { id: 10, course: "plat", title: "Gratin de pâtes au thon", time: 25, price: 1.9, emoji: "🐟", color: "#3B82F6", image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=800&q=80", tags: ["poisson", "fromage"], allergens: ["gluten", "poisson", "lactose"], ingredients: ["pâtes", "thon en boîte", "crème fraîche", "fromage râpé"] },
+  { id: 18, course: "plat", title: "Lasagnes bolognaises maison", time: 45, price: 2.7, emoji: "🍝", color: "#B91C1C", image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?auto=format&fit=crop&w=800&q=80", tags: ["viande", "fromage"], allergens: ["gluten", "lactose"], ingredients: ["feuilles de lasagne", "bœuf haché", "sauce tomate", "oignon", "beurre", "farine", "lait", "fromage râpé"] },
+  { id: 22, course: "plat", title: "Risotto crémeux aux champignons", time: 30, price: 2.2, emoji: "🍚", color: "#78716C", image: "https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=800&q=80", tags: ["végétarien", "fromage"], allergens: ["lactose"], ingredients: ["riz arborio", "champignons", "parmesan", "beurre", "oignon", "bouillon de légumes"] },
+  { id: 23, course: "plat", title: "Burgers maison & cheddar fondant", time: 20, price: 3.1, emoji: "🍔", color: "#92400E", image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80", tags: ["viande", "fromage"], allergens: ["gluten", "lactose"], ingredients: ["pains à burger", "steaks hachés", "cheddar", "tomate", "salade", "oignon rouge"] },
+  { id: 26, course: "plat", title: "Gratin dauphinois fondant", time: 45, price: 1.5, emoji: "🥔", color: "#CA8A04", image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80", tags: ["végétarien", "fromage"], allergens: ["lactose"], ingredients: ["pommes de terre", "crème fraîche", "lait", "ail", "beurre", "muscade"] },
+  { id: 30, course: "plat", title: "Tajine de légumes & pois chiches", time: 35, price: 1.7, emoji: "🥘", color: "#C2410C", image: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["pois chiches", "courgette", "carotte", "oignon", "raisins secs", "ras el hanout", "semoule"] },
+  { id: 31, course: "plat", title: "Pâtes ail, huile d'olive & piment", time: 12, price: 0.8, emoji: "🍝", color: "#EA580C", image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["gluten"], ingredients: ["pâtes", "ail", "huile d'olive", "persil", "piment"] },
+  { id: 32, course: "plat", title: "Pâtes sauce tomate & basilic", time: 18, price: 1.1, emoji: "🍅", color: "#DC2626", image: "https://images.unsplash.com/photo-1598866594230-a7c12756260f?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["gluten"], ingredients: ["pâtes", "tomates concassées", "ail", "oignon", "basilic"] },
+  { id: 33, course: "plat", title: "Pâtes crémeuses aux œufs & poivre", time: 15, price: 1.2, emoji: "🧀", color: "#D97706", image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=800&q=80", tags: ["végétarien", "fromage"], allergens: ["gluten", "œufs", "lactose"], ingredients: ["pâtes", "œufs", "fromage râpé", "poivre"] },
+  { id: 34, course: "plat", title: "Riz sauté aux œufs & oignons", time: 15, price: 1.0, emoji: "🍚", color: "#059669", image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["œufs"], ingredients: ["riz", "œufs", "oignon", "huile d'olive", "sauce soja"] },
+  { id: 35, course: "plat", title: "Riz pilaf aux carottes & cumin", time: 22, price: 1.0, emoji: "🥕", color: "#CA8A04", image: "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["riz", "carotte", "oignon", "cumin", "bouillon de légumes"] },
+  { id: 36, course: "plat", title: "Riz crémeux au thon & citron", time: 18, price: 1.5, emoji: "🍋", color: "#0284C7", image: "https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=80", tags: ["poisson"], allergens: ["poisson"], ingredients: ["riz", "thon en boîte", "citron", "persil", "huile d'olive"] },
+  { id: 37, course: "plat", title: "Pommes de terre sautées à l'ail & persil", time: 20, price: 0.9, emoji: "🥔", color: "#B45309", image: "https://images.unsplash.com/photo-1630384060421-cb20d0e0649d?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["pommes de terre", "ail", "persil", "huile d'olive"] },
+  { id: 38, course: "plat", title: "Purée maison au beurre & muscade", time: 25, price: 1.0, emoji: "🥄", color: "#D97706", image: "https://images.unsplash.com/photo-1633436375153-d70e4024d108?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["lactose"], ingredients: ["pommes de terre", "beurre", "lait", "muscade"] },
+  { id: 39, course: "plat", title: "Tortilla espagnole pommes de terre & œufs", time: 25, price: 1.3, emoji: "🍳", color: "#CA8A04", image: "https://images.unsplash.com/photo-1510693206972-df098062cb71?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["œufs"], ingredients: ["pommes de terre", "œufs", "oignon", "huile d'olive"] },
+  { id: 40, course: "plat", title: "Velouté de pommes de terre & poireaux", time: 30, price: 1.1, emoji: "🥣", color: "#65A30D", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["lactose"], ingredients: ["pommes de terre", "poireaux", "beurre", "crème fraîche"] },
+  { id: 41, course: "plat", title: "Röstis croustillants & salade verte", time: 20, price: 1.2, emoji: "🥞", color: "#92400E", image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["pommes de terre", "oignon", "huile d'olive", "salade"] },
+  { id: 42, course: "plat", title: "Soupe de légumes d'hiver maison", time: 30, price: 1.0, emoji: "🍲", color: "#15803D", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["carotte", "pommes de terre", "poireaux", "oignon", "bouillon de légumes"] },
+  { id: 43, course: "plat", title: "Velouté de potimarron & châtaignes", time: 30, price: 1.4, emoji: "🎃", color: "#EA580C", image: "https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["lactose"], ingredients: ["potimarron", "châtaignes", "oignon", "crème fraîche"] },
+  { id: 44, course: "plat", title: "Soupe tomate & vermicelles", time: 20, price: 0.9, emoji: "🍅", color: "#DC2626", image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: ["gluten"], ingredients: ["tomates concassées", "vermicelles", "ail", "oignon", "basilic"] },
+  { id: 45, course: "plat", title: "Velouté carottes, gingembre & coco", time: 25, price: 1.2, emoji: "🥕", color: "#D97706", image: "https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["carotte", "lait de coco", "gingembre", "oignon"] },
+  { id: 46, course: "plat", title: "Soupe paysanne aux haricots blancs", time: 35, price: 1.3, emoji: "🫘", color: "#78716C", image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80", tags: ["végétarien"], allergens: [], ingredients: ["haricots blancs", "carotte", "céleri", "oignon", "ail"] },
+  { id: 47, course: "plat", title: "Soupe à l'oignon gratinée express", time: 30, price: 1.3, emoji: "🧅", color: "#92400E", image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80", tags: ["végétarien", "fromage"], allergens: ["gluten", "lactose"], ingredients: ["oignon", "pain", "fromage râpé", "beurre", "bouillon de légumes"] },
+  { id: 101, course: "dessert", title: "Mousse au chocolat express", time: 10, price: 1.1, emoji: "🍫", color: "#581C87", image: "https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?auto=format&fit=crop&w=800&q=80", tags: ["sucré"], allergens: ["œufs"], ingredients: ["chocolat noir", "œufs"] },
+  { id: 102, course: "dessert", title: "Crumble express aux pommes", time: 25, price: 1.0, emoji: "🍏", color: "#D97706", image: "https://images.unsplash.com/photo-1562007908-17c67e878c88?auto=format&fit=crop&w=800&q=80", tags: ["sucré"], allergens: ["gluten", "lactose"], ingredients: ["pommes", "farine", "beurre", "sucre", "cannelle"] },
+  { id: 103, course: "dessert", title: "Pain perdu doré à la poêle", time: 10, price: 0.7, emoji: "🍞", color: "#B45309", image: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&w=800&q=80", tags: ["sucré"], allergens: ["gluten", "œufs", "lactose"], ingredients: ["pain rassis", "lait", "œufs", "sucre", "beurre"] },
+  { id: 107, course: "dessert", title: "Tiramisu classique au café", time: 20, price: 1.6, emoji: "☕", color: "#78350F", image: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=800&q=80", tags: ["sucré"], allergens: ["gluten", "lactose", "œufs"], ingredients: ["mascarpone", "œufs", "sucre", "biscuits cuillère", "café", "cacao"] },
+  { id: 108, course: "dessert", title: "Crêpes bretonnes légères", time: 20, price: 0.7, emoji: "🥞", color: "#D97706", image: "https://images.unsplash.com/photo-1519676867240-f03562e64548?auto=format&fit=crop&w=800&q=80", tags: ["sucré"], allergens: ["gluten", "lactose", "œufs"], ingredients: ["farine", "lait", "œufs", "beurre", "sucre"] },
+  { id: 115, course: "dessert", title: "Cookies aux pépites de chocolat", time: 20, price: 0.9, emoji: "🍪", color: "#92400E", image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=800&q=80", tags: ["sucré"], allergens: ["gluten", "lactose", "œufs"], ingredients: ["farine", "beurre", "sucre", "œufs", "chocolat noir", "levure chimique"] }
+];
+
+const SUGGESTED_FRIDGE = ["œufs", "riz", "pâtes", "oignon", "beurre", "pommes", "chocolat noir", "courgette", "blanc de poulet"];
+const COMMON_PREFS = ["poisson", "viande", "porc", "fromage", "champignons", "oignon", "cannelle"];
+const COMMON_ALLERGIES = ["gluten", "lactose", "œufs", "poisson", "arachides", "fruits à coque", "crustacés"];
+const DEFAULT_STORES = [
+  { id: "lidl", name: "Lidl", mult: 0.88, badge: "Petit prix" },
+  { id: "aldi", name: "Aldi", mult: 0.89, badge: "Discount" },
+  { id: "leclerc", name: "E.Leclerc", mult: 0.94, badge: "Équilibré" },
+  { id: "intermarche", name: "Intermarché", mult: 0.97, badge: "Standard" },
+  { id: "carrefour", name: "Carrefour", mult: 1.03, badge: "Grand choix" },
+  { id: "bio", name: "Magasin Bio", mult: 1.25, badge: "Bio / Local" }
+];
+
+let state = {
+  mode: "solo", groupCount: 3, courseFilter: "all",
+  fridge: ["œufs", "pâtes", "pommes"], prefs: {}, allergies: [],
+  recipes: [...DEFAULT_RECIPES], favorites: [], swipeIndex: 0,
+  currentVoter: 1, votes: {}, selectedMeals: [],
+  maxMonthlyBudget: null,
+  stores: DEFAULT_STORES.map(s => ({ ...s })),
+  selectedStores: ["intermarche"],
+  loyaltyOpen: false,
+  loyaltyCard: "",
+  loyaltyDiscount: 0
+};
+let editingRecipeId = null;
+let tempBatch = false;
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem("monmenu_v6");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+      if (!Array.isArray(state.recipes) || state.recipes.length === 0) state.recipes = [...DEFAULT_RECIPES];
+      else {
+        const priceMap = new Map(DEFAULT_RECIPES.map(r => [r.id, r.price]));
+        const imageSyncIds = new Set([26, 37, 38]);
+        const imageMap = new Map(DEFAULT_RECIPES.map(r => [r.id, r.image]));
+        state.recipes = state.recipes.map(r => {
+          const updated = priceMap.has(r.id) ? { ...r, price: priceMap.get(r.id) } : r;
+          if (imageSyncIds.has(r.id) && imageMap.has(r.id)) {
+            return { ...updated, image: imageMap.get(r.id) };
+          }
+          return updated;
+        });
+        const existingIds = new Set(state.recipes.map(r => r.id));
+        DEFAULT_RECIPES.forEach(r => { if (!existingIds.has(r.id)) state.recipes.push({ ...r }); });
+      }
+      if (!Array.isArray(state.stores) || state.stores.length === 0) state.stores = DEFAULT_STORES.map(s => ({ ...s }));
+      if (!Array.isArray(state.selectedStores) || state.selectedStores.length === 0) state.selectedStores = ["intermarche"];
+    }
+  } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem("monmenu_v6", JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2300);
+}
+function escapeAttr(str) { return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
+function getPeopleCount() { return state.mode === "solo" ? 1 : (state.mode === "duo" ? 2 : state.groupCount); }
+function getActiveStoreObjects() {
+  const active = state.stores.filter(s => state.selectedStores.includes(s.id));
+  if (active.length === 0) return [DEFAULT_STORES[3]];
+  return active.sort((a, b) => a.mult - b.mult);
+}
+function getStoreMultiplier() {
+  const active = getActiveStoreObjects();
+  const avg = active.reduce((acc, s) => acc + s.mult, 0) / active.length;
+  const discountFactor = 1 - (Number(state.loyaltyDiscount) || 0);
+  return avg * discountFactor;
+}
+function toggleLoyaltyPanel() {
+  state.loyaltyOpen = !state.loyaltyOpen;
+  renderLoyaltyUI();
+  saveState();
+}
+function onLoyaltyChange() {
+  const cardInp = document.getElementById("loyaltyCardInput");
+  const promoSel = document.getElementById("loyaltyPromoSelect");
+  state.loyaltyCard = cardInp ? cardInp.value.trim() : "";
+  state.loyaltyDiscount = promoSel ? Number(promoSel.value) || 0 : 0;
+  renderLoyaltyUI();
+  updateBudgetUI();
+  renderBudgetRecipes();
+  renderSwipe();
+  renderPlan();
+  renderShopping();
+  saveState();
+}
+function renderLoyaltyUI() {
+  const panel = document.getElementById("loyaltyPanel");
+  const chevron = document.getElementById("loyaltyChevron");
+  const badge = document.getElementById("loyaltyBadge");
+  const cardInp = document.getElementById("loyaltyCardInput");
+  const promoSel = document.getElementById("loyaltyPromoSelect");
+  if (panel) panel.classList.toggle("open", !!state.loyaltyOpen);
+  if (chevron) chevron.textContent = state.loyaltyOpen ? "▴" : "▾";
+  if (cardInp && cardInp.value !== (state.loyaltyCard || "")) cardInp.value = state.loyaltyCard || "";
+  if (promoSel) promoSel.value = String(state.loyaltyDiscount || 0);
+  if (badge) {
+    const pct = Math.round((Number(state.loyaltyDiscount) || 0) * 100);
+    badge.textContent = pct > 0 ? `-${pct}%` : (state.loyaltyCard ? "Carte notée" : "0%");
+  }
+}
+function renderStores() {
+  const grid = document.getElementById("storeGrid");
+  if (!grid) return;
+  grid.innerHTML = state.stores.map(s => {
+    const active = state.selectedStores.includes(s.id);
+    const pct = Math.round((s.mult - 1) * 100);
+    const pctTxt = pct === 0 ? "Tarif base" : (pct > 0 ? `+${pct}%` : `${pct}%`);
+    return `
+      <button type="button" class="store-btn ${active ? "active" : ""}" onclick="toggleStore('${escapeAttr(s.id)}')">
+        <div>${active ? "✓ " : ""}${s.name}</div>
+        <span class="store-meta">${s.badge} · ${pctTxt}</span>
+      </button>
+    `;
+  }).join("");
+}
+function toggleStore(id) {
+  const idx = state.selectedStores.indexOf(id);
+  if (idx >= 0) {
+    if (state.selectedStores.length === 1) {
+      showToast("Garde au moins un magasin sélectionné");
+      return;
+    }
+    state.selectedStores.splice(idx, 1);
+  } else {
+    state.selectedStores.push(id);
+  }
+  saveState();
+  renderStores();
+  updateBudgetUI();
+  renderBudgetRecipes();
+  renderSwipe();
+  renderPlan();
+  renderShopping();
+}
+function getEffectiveMaxPerMeal() {
+  if (state.maxMonthlyBudget === null) return null;
+  return state.maxMonthlyBudget / (getPeopleCount() * 30 * getStoreMultiplier());
+}
+function onBudgetSliderChange(val) {
+  const n = Number(val);
+  state.maxMonthlyBudget = n >= 1025 ? null : n;
+  updateBudgetUI();
+  saveState();
+  renderBudgetRecipes();
+  renderSwipe();
+}
+function updateBudgetUI() {
+  const lbl = document.getElementById("budgetLabelMain");
+  const sub = document.getElementById("budgetSubInfo");
+  const sld = document.getElementById("budgetSliderMain");
+  if (sld) sld.value = state.maxMonthlyBudget === null ? 1050 : state.maxMonthlyBudget;
+  if (state.maxMonthlyBudget === null) {
+    if (lbl) lbl.textContent = "Sans limite";
+    if (sub) sub.textContent = "Aucune limite appliquée.";
+  } else {
+    const perMeal = getEffectiveMaxPerMeal();
+    if (lbl) lbl.textContent = `${state.maxMonthlyBudget} € / mois`;
+    if (sub) sub.textContent = `≈ ${perMeal.toFixed(2)} € / repas / pers. (base 30 repas/mois × ${getPeopleCount()} pers.)`;
+  }
+}
+function updateHeaderBadge() {
+  const n = getPeopleCount();
+  const label = state.mode === "solo" ? "Solo" : (state.mode === "duo" ? "Duo" : "Coloc");
+  document.getElementById("headerModeBadge").textContent = `${label} · ${n} pers.`;
+  document.getElementById("shopBadge").textContent = state.selectedMeals.length;
+}
+function setMode(m) {
+  state.mode = m; state.currentVoter = 1; state.votes = {};
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("mode-" + m).classList.add("active");
+  document.getElementById("groupCountBox").classList.toggle("visible", m === "group");
+  updateHeaderBadge(); updateBudgetUI(); saveState(); renderSwipe(); renderShopping(); renderBudgetRecipes();
+}
+function changeGroupCount(delta) {
+  state.groupCount = Math.max(3, Math.min(12, state.groupCount + delta));
+  document.getElementById("groupCountVal").textContent = state.groupCount;
+  updateHeaderBadge(); updateBudgetUI(); saveState(); renderShopping(); renderBudgetRecipes();
+}
+function setCourseFilter(cf) {
+  state.courseFilter = cf; state.swipeIndex = 0;
+  document.querySelectorAll(".course-pill").forEach(b => b.classList.remove("active"));
+  document.getElementById("filter-" + cf).classList.add("active");
+  saveState(); renderSwipe();
+}
+function renderFridgeAndFilters() {
+  const allFridge = Array.from(new Set([...SUGGESTED_FRIDGE, ...state.fridge]));
+  document.getElementById("fridgeChips").innerHTML = allFridge.map(item => {
+    const active = state.fridge.includes(item) ? "active-fridge" : "";
+    return `<div class="chip ${active}" onclick="toggleFridge('${escapeAttr(item)}')">${active ? "✓ " : "+ "}${item}</div>`;
+  }).join("");
+  const allPrefs = Array.from(new Set([...COMMON_PREFS, ...Object.keys(state.prefs)]));
+  document.getElementById("prefChips").innerHTML = allPrefs.map(item => {
+    const s = state.prefs[item];
+    return `<div class="chip ${s === 'rare' ? 'pref-rare' : (s === 'hate' ? 'pref-hate' : '')}" onclick="cyclePref('${escapeAttr(item)}')">${s === 'rare' ? '⏳ ' : (s === 'hate' ? '✕ ' : '')}${item}</div>`;
+  }).join("");
+  document.getElementById("allergyChips").innerHTML = COMMON_ALLERGIES.map(item => {
+    const active = state.allergies.includes(item) ? "active-allergy" : "";
+    return `<div class="chip ${active}" onclick="toggleAllergy('${escapeAttr(item)}')">${active ? "⚠️ " : ""}${item}</div>`;
+  }).join("");
+}
+function toggleFridge(item) {
+  const i = state.fridge.indexOf(item);
+  if (i >= 0) state.fridge.splice(i, 1); else { state.fridge.push(item); state.ownedIngredients[item.toLowerCase()] = true; }
+  saveState(); renderFridgeAndFilters(); renderShopping();
+}
+function addFridgeItem() {
+  const inp = document.getElementById("fridgeInput"); const val = inp.value.trim().toLowerCase();
+  if (!val) return;
+  if (!state.fridge.includes(val)) state.fridge.push(val);
+  state.ownedIngredients[val] = true; inp.value = "";
+  saveState(); renderFridgeAndFilters(); showToast(`"${val}" ajouté au frigo`);
+}
+function cyclePref(item) {
+  if (!state.prefs[item]) state.prefs[item] = "rare";
+  else if (state.prefs[item] === "rare") state.prefs[item] = "hate";
+  else delete state.prefs[item];
+  state.swipeIndex = 0; saveState(); renderFridgeAndFilters();
+}
+function addCustomPref() {
+  const inp = document.getElementById("prefInput"); const val = inp.value.trim().toLowerCase();
+  if (!val) return;
+  state.prefs[val] = "rare"; inp.value = "";
+  saveState(); renderFridgeAndFilters();
+}
+function toggleAllergy(item) {
+  const i = state.allergies.indexOf(item);
+  if (i >= 0) state.allergies.splice(i, 1); else state.allergies.push(item);
+  state.swipeIndex = 0; saveState(); renderFridgeAndFilters(); renderBudgetRecipes();
+}
+function renderThumb(r) {
+  return `<div class="meal-thumb-wrap" style="background:linear-gradient(135deg,${r.color},#1F2937);"><span>${r.emoji}</span>${r.image ? `<img class="meal-thumb-img" src="${r.image}" alt="${escapeAttr(r.title)}" loading="lazy" onerror="this.style.display='none'">` : ""}</div>`;
+}
+function getFilteredRecipes() {
+  return state.recipes.filter(r => {
+    if (state.courseFilter !== "all" && r.course !== state.courseFilter) return false;
+    const txt = (r.title + " " + (r.tags || []).join(" ") + " " + r.ingredients.join(" ")).toLowerCase();
+    for (let al of state.allergies) if ((r.allergens || []).includes(al) || txt.includes(al)) return false;
+    for (let [k, v] of Object.entries(state.prefs)) if (v === "hate" && ((r.tags || []).includes(k) || txt.includes(k))) return false;
+    return true;
+  }).map(r => {
+    const matches = r.ingredients.filter(i => state.fridge.includes(i.toLowerCase())).length;
+    return { ...r, fridgeMatches: matches };
+  }).sort((a, b) => b.fridgeMatches - a.fridgeMatches);
+}
+function renderSwipe() {
+  const totalVoters = getPeopleCount();
+  const banner = document.getElementById("voterBanner");
+  banner.style.display = totalVoters > 1 ? "flex" : "none";
+  if (totalVoters > 1) document.getElementById("voterLabel").textContent = `Vote : Personne ${state.currentVoter} / ${totalVoters}`;
+  const list = getFilteredRecipes();
+  const container = document.getElementById("swipeContainer");
+  if (list.length === 0) { container.innerHTML = `<div class="card"><p>Aucune recette trouvée avec ces filtres.</p></div>`; return; }
+  if (state.swipeIndex >= list.length) {
+    container.innerHTML = `<div class="card" style="text-align:center; padding:24px;"><div style="font-size:2.5rem;">🎉</div><h2>Tu as fait le tour !</h2><button class="btn btn-full" type="button" onclick="switchTab('sec-shop')">Voir mes courses</button><button class="btn btn-outline btn-full" type="button" onclick="state.swipeIndex=0; renderSwipe();">Revoir les recettes</button></div>`;
+    return;
+  }
+  const r = list[state.swipeIndex];
+  const isFav = state.favorites.includes(r.id);
+  const maxMeal = getEffectiveMaxPerMeal();
+  const isOver = maxMeal !== null && r.price > maxMeal + 0.001;
+  container.innerHTML = `
+    <div class="recipe-card">
+      <div class="recipe-hero" style="background:linear-gradient(135deg,${r.color},#1F2937);">
+        <div class="recipe-emoji">${r.emoji}</div>
+        ${r.image ? `<img class="recipe-hero-img" src="${r.image}" alt="${escapeAttr(r.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='none';"><div class="recipe-hero-overlay"></div>` : ""}
+        <div class="recipe-meta-top"><span class="pill">⏱️ ${r.time} min</span><span class="pill">💶 ~${r.price.toFixed(2)} €/pers.</span></div>
+        <span class="course-tag-hero">${r.course === "dessert" ? "🍰 Dessert" : "🥘 Plat"}</span>
+        <button class="fav-btn" type="button" onclick="toggleFavorite(${r.id})">${isFav ? "❤️" : "🤍"}</button>
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-title">${r.title} ${isOver ? `<span class="overbudget-pill">Hors budget</span>` : ""}</div>
+        <div class="badge-row">${r.fridgeMatches > 0 ? `<span class="fridge-match">🧊 ${r.fridgeMatches} ingr. chez toi</span>` : ""}</div>
+        <div class="ing-list">${r.ingredients.map(i => `<span class="ing-tag ${state.fridge.includes(i.toLowerCase()) ? 'in-fridge' : ''}">${i}</span>`).join("")}</div>
+        ${r.course === "plat" ? `<div class="batch-toggle"><span>🍱 Batch Cooking (doubler)</span><input type="checkbox" ${tempBatch ? "checked" : ""} onchange="tempBatch=this.checked" style="width:18px;height:18px;"></div>` : ""}
+        <div class="swipe-actions">
+          <button class="btn-pass" type="button" onclick="handleSwipe(false)">✕ Passer</button>
+          <button class="btn-like" type="button" onclick="handleSwipe(true)">♥ J'aime</button>
+        </div>
+      </div>
+    </div>`;
+}
+function handleSwipe(liked) {
+  const list = getFilteredRecipes(); const r = list[state.swipeIndex]; const n = getPeopleCount();
+  if (liked && r) {
+    if (n === 1) { addSelectedMeal(r.id, r.course === "plat" ? tempBatch : false); showToast(`"${r.title}" ajouté !`); }
+    else {
+      if (!state.votes[r.id]) state.votes[r.id] = [];
+      if (!state.votes[r.id].includes(state.currentVoter)) state.votes[r.id].push(state.currentVoter);
+      if (state.votes[r.id].length >= n) { addSelectedMeal(r.id, r.course === "plat" ? tempBatch : false); showToast(`✨ Match : "${r.title}" !`); }
+      else showToast(`Vote enregistré pour Personne ${state.currentVoter}`);
+    }
+  }
+  tempBatch = false; state.swipeIndex++; saveState(); renderSwipe(); renderShopping();
+}
+function nextVoter() { const n = getPeopleCount(); state.currentVoter = state.currentVoter < n ? state.currentVoter + 1 : 1; state.swipeIndex = 0; saveState(); renderSwipe(); }
+function addSelectedMeal(recipeId, batch) {
+  const ex = state.selectedMeals.find(m => m.recipeId === recipeId);
+  if (ex) { ex.batch = ex.batch || batch; ex.qty = (ex.qty || 1) + 1; }
+  else state.selectedMeals.push({ recipeId, batch: !!batch, qty: 1 });
+  updateHeaderBadge();
+}
+function toggleFavorite(id) {
+  const idx = state.favorites.indexOf(id);
+  if (idx >= 0) { state.favorites.splice(idx, 1); showToast("Retiré des favoris"); }
+  else { state.favorites.push(id); showToast("❤️ Sauvegardé !"); }
+  saveState(); renderSwipe(); renderFavorites(); renderBudgetRecipes();
+}
+function renderFavorites() {
+  const box = document.getElementById("favoritesList");
+  const favs = state.recipes.filter(r => state.favorites.includes(r.id));
+  if (favs.length === 0) { box.innerHTML = `<p class="sub">Aucune recette en favori pour le moment.</p>`; return; }
+  box.innerHTML = favs.map(r => `
+    <div class="selected-meal-row">
+      <div class="meal-info-left">${renderThumb(r)}<div style="min-width:0;"><strong>${r.title}</strong><br><small style="color:var(--muted);">${r.course === "dessert" ? "Dessert" : "Plat"} · ${r.time} min</small></div></div>
+      <button class="btn btn-secondary" type="button" style="padding:5px 10px;font-size:0.8rem;" onclick="addSelectedMeal(${r.id},false);saveState();renderShopping();showToast('Ajouté !');">+ Menu</button>
+    </div>`).join("");
+}
+function renderBudgetRecipes() {
+  const box = document.getElementById("budgetRecipesList"); const sub = document.getElementById("budgetRecipesSub");
+  if (!box) return;
+  const maxMeal = getEffectiveMaxPerMeal();
+  const matches = state.recipes.filter(r => {
+    const txt = (r.title + " " + (r.tags || []).join(" ") + " " + r.ingredients.join(" ")).toLowerCase();
+    for (let al of state.allergies) if ((r.allergens || []).includes(al) || txt.includes(al)) return false;
+    return true;
+  }).sort((a, b) => {
+    const aIsDessert = a.course === "dessert" ? 1 : 0;
+    const bIsDessert = b.course === "dessert" ? 1 : 0;
+    if (aIsDessert !== bIsDessert) return aIsDessert - bIsDessert;
+    return a.price - b.price;
+  });
+  const inBudget = maxMeal === null ? matches.length : matches.filter(r => r.price <= maxMeal + 0.001).length;
+  if (sub) sub.textContent = `${matches.length} recette(s) en libre accès (${inBudget} dans ton budget). Clique sur ✏️ pour remplacer un ingrédient.`;
+  box.innerHTML = matches.map(r => {
+    const isFav = state.favorites.includes(r.id);
+    const isOver = maxMeal !== null && r.price > maxMeal + 0.001;
+    const isEdit = editingRecipeId === r.id;
+    const editor = isEdit ? `
+      <div class="ing-editor-box">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:6px;">Ingrédients de « ${r.title} » :</div>
+        <div id="editIngRows-${r.id}">
+          ${r.ingredients.map(ing => `<div class="ing-editor-row"><input type="text" class="edit-ing-input-${r.id}" value="${escapeAttr(ing)}"><button class="slot-btn del" type="button" onclick="this.parentElement.remove()">✕</button></div>`).join("")}
+        </div>
+        <div class="input-row" style="margin-top:6px;">
+          <input type="text" id="newIngInput-${r.id}" placeholder="Ajouter un ingrédient..." onkeypress="if(event.key==='Enter') addEditIngRow(${r.id})">
+          <button class="btn btn-outline" type="button" onclick="addEditIngRow(${r.id})">+</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn btn-secondary" type="button" style="flex:1;padding:7px;" onclick="saveRecipeIngredients(${r.id})">💾 Enregistrer</button>
+          <button class="btn btn-outline" type="button" style="padding:7px 12px;" onclick="editingRecipeId=null;renderBudgetRecipes();">Annuler</button>
+        </div>
+      </div>` : "";
+    return `
+      <div style="border-bottom:1px solid var(--border);padding:4px 0;">
+        <div class="selected-meal-row" style="border-bottom:none;">
+          <div class="meal-info-left">${renderThumb(r)}<div style="min-width:0;"><strong>${r.title}</strong><br><small style="color:var(--muted);">${r.course === "dessert" ? "🍰" : "🥘"} ~${r.price.toFixed(2)} €/pers.${isOver ? `<span class="overbudget-pill">Hors budget</span>` : ""}</small></div></div>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <button class="slot-btn" type="button" onclick="editingRecipeId=(editingRecipeId===${r.id}?null:${r.id});renderBudgetRecipes();" title="Modifier les ingrédients">✏️</button>
+            <button class="slot-btn" type="button" onclick="toggleFavorite(${r.id})">${isFav ? "❤️" : "🤍"}</button>
+            <button class="btn btn-secondary" type="button" style="padding:5px 10px;font-size:0.8rem;" onclick="addSelectedMeal(${r.id},false);saveState();renderShopping();showToast('Ajouté !');">+ Menu</button>
+          </div>
+        </div>${editor}
+      </div>`;
+  }).join("");
+}
+function addEditIngRow(id) {
+  const inp = document.getElementById(`newIngInput-${id}`); const val = inp ? inp.value.trim().toLowerCase() : "";
+  if (!val) return;
+  const wrap = document.getElementById(`editIngRows-${id}`);
+  if (wrap) {
+    const d = document.createElement("div"); d.className = "ing-editor-row";
+    d.innerHTML = `<input type="text" class="edit-ing-input-${id}" value="${escapeAttr(val)}"><button class="slot-btn del" type="button" onclick="this.parentElement.remove()">✕</button>`;
+    wrap.appendChild(d);
+  }
+  inp.value = "";
+}
+function saveRecipeIngredients(id) {
+  const rec = state.recipes.find(r => r.id === id); if (!rec) return;
+  const updated = Array.from(document.querySelectorAll(`.edit-ing-input-${id}`)).map(i => i.value.trim().toLowerCase()).filter(Boolean);
+  if (updated.length === 0) { showToast("Garde au moins un ingrédient !"); return; }
+  rec.ingredients = updated; editingRecipeId = null;
+  saveState(); renderBudgetRecipes(); renderSwipe(); renderShopping(); showToast("Ingrédients mis à jour !");
+}
+function toggleAddMode(mode) {
+  document.getElementById("tabImportBtn").classList.toggle("active", mode === "import");
+  document.getElementById("tabManualBtn").classList.toggle("active", mode === "manual");
+  document.getElementById("addImportView").style.display = mode === "import" ? "block" : "none";
+  document.getElementById("addManualView").style.display = mode === "manual" ? "block" : "none";
+}
+function importRecipe() {
+  const course = document.getElementById("importCourseType").value;
+  const title = document.getElementById("importTitle").value.trim() || "Recette importée";
+  const image = document.getElementById("importImage").value.trim();
+  const raw = document.getElementById("importRawIng").value.trim();
+  const ings = raw ? raw.split(/\n|,/).map(s => s.trim().toLowerCase()).filter(Boolean) : ["ingrédient principal"];
+  const rec = { id: Date.now(), course, title, time: 20, price: course === "dessert" ? 2.0 : 3.5, emoji: course === "dessert" ? "🍰" : "🍽️", color: course === "dessert" ? "#DB2777" : "#2EC4B6", image, tags: [], allergens: [], ingredients: ings };
+  state.recipes.unshift(rec); state.favorites.push(rec.id);
+  document.getElementById("importTitle").value = ""; document.getElementById("importRawIng").value = "";
+  saveState(); renderFavorites(); renderBudgetRecipes(); showToast(`"${title}" importée !`);
+}
+function addManualIng() {
+  const inp = document.getElementById("manIngInput"); const val = inp.value.trim().toLowerCase();
+  if (!val) return; state.manualIngs.push(val); inp.value = "";
+  document.getElementById("manIngList").innerHTML = state.manualIngs.map(i => `<span class="ing-tag">${i}</span>`).join("");
+}
+function saveManualRecipe() {
+  const course = document.getElementById("manCourseType").value;
+  const title = document.getElementById("manTitle").value.trim();
+  if (!title || state.manualIngs.length === 0) { showToast("Ajoute un titre et au moins 1 ingrédient"); return; }
+  const rec = { id: Date.now(), course, title, time: parseInt(document.getElementById("manTime").value) || 20, price: parseFloat(document.getElementById("manPrice").value) || 3.5, emoji: course === "dessert" ? "🧁" : "👨‍🍳", color: course === "dessert" ? "#9333EA" : "#FF6B4A", image: document.getElementById("manImage").value.trim(), tags: [], allergens: [], ingredients: [...state.manualIngs] };
+  state.recipes.unshift(rec); state.favorites.push(rec.id); state.manualIngs = [];
+  document.getElementById("manTitle").value = ""; document.getElementById("manIngList").innerHTML = "";
+  saveState(); renderFavorites(); renderBudgetRecipes(); showToast(`"${title}" créée !`);
+}
+function selectPlanPeriod(days) {
+  state.planDays = days; document.getElementById("planCustomDays").value = days;
+  document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
+  const btn = document.getElementById("period-" + days); if (btn) btn.classList.add("active");
+  saveState();
+}
+function onCustomDaysInput(val) { state.planDays = Math.max(1, Math.min(31, parseInt(val) || 1)); saveState(); }
+function generateMealPlan() {
+  const days = Math.max(1, Math.min(31, parseInt(document.getElementById("planCustomDays").value) || 7));
+  const includeBoth = document.getElementById("planIncludeBoth").checked;
+  const includeDesserts = document.getElementById("planIncludeDesserts").checked;
+  const dessertCount = Math.max(1, Math.min(5, parseInt(document.getElementById("planDessertCount").value) || 1));
+  const dessertMode = document.getElementById("planDessertMode").value;
+  const plats = state.recipes.filter(r => r.course === "plat");
+  const desserts = state.recipes.filter(r => r.course === "dessert");
+  const plan = [];
+  for (let d = 1; d <= days; d++) {
+    const slots = [];
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    if (includeBoth) {
+      if (plats.length) slots.push({ label: "Midi", recipeId: pick(plats).id });
+      if (includeDesserts && dessertMode === "meal" && desserts.length) for (let k = 0; k < dessertCount; k++) slots.push({ label: "Dessert midi", recipeId: pick(desserts).id });
+      if (plats.length) slots.push({ label: "Soir", recipeId: pick(plats).id });
+      if (includeDesserts && desserts.length) for (let k = 0; k < dessertCount; k++) slots.push({ label: dessertMode === "meal" ? "Dessert soir" : "Dessert", recipeId: pick(desserts).id });
+    } else {
+      if (plats.length) slots.push({ label: "Plat", recipeId: pick(plats).id });
+      if (includeDesserts && desserts.length) for (let k = 0; k < dessertCount; k++) slots.push({ label: "Dessert", recipeId: pick(desserts).id });
+    }
+    plan.push({ day: d, slots });
+  }
+  state.generatedPlan = plan; saveState(); renderPlan(); showToast(`Planning de ${days} jour(s) généré !`);
+}
+function renderPlan() {
+  const sum = document.getElementById("planSummaryContainer"); const box = document.getElementById("planResultsContainer");
+  if (!state.generatedPlan || state.generatedPlan.length === 0) { sum.style.display = "none"; return; }
+  let pCount = 0, dCount = 0, total = 0; const people = getPeopleCount();
+  const activeStores = getActiveStoreObjects();
+  const storeLabel = activeStores.length > 1 ? `${activeStores[0].name} +${activeStores.length - 1}` : activeStores[0].name;
+  const mult = getStoreMultiplier();
+  box.innerHTML = state.generatedPlan.map((day, di) => `
+    <div class="plan-day-card">
+      <div class="plan-day-header"><span>Jour ${day.day}</span></div>
+      ${day.slots.map((s, si) => {
+        const r = state.recipes.find(x => x.id === s.recipeId); if (!r) return "";
+        if (r.course === "dessert") dCount++; else pCount++;
+        const pr = r.price * people * mult; total += pr;
+        return `<div class="plan-slot-row"><div class="meal-info-left">${renderThumb(r)}<div><span class="plan-slot-label">${s.label}</span><strong>${r.title}</strong><br><small style="color:var(--muted);">~${pr.toFixed(2)} € (${storeLabel})</small></div></div><div class="plan-slot-actions"><button class="slot-btn del" type="button" onclick="state.generatedPlan[${di}].slots.splice(${si},1);saveState();renderPlan();">✕</button></div></div>`;
+      }).join("")}
+    </div>`).join("");
+  document.getElementById("planSumDays").textContent = `${state.generatedPlan.length} j`;
+  document.getElementById("planSumPlats").textContent = pCount;
+  document.getElementById("planSumDesserts").textContent = dCount;
+  document.getElementById("planSumCost").textContent = `${total.toFixed(2)} €`;
+  sum.style.display = "block";
+}
+function sendPlanToShoppingList() {
+  const counts = {};
+  state.generatedPlan.forEach(d => d.slots.forEach(s => { counts[s.recipeId] = (counts[s.recipeId] || 0) + 1; }));
+  state.selectedMeals = Object.keys(counts).map(id => ({ recipeId: Number(id), batch: false, qty: counts[id] }));
+  saveState(); renderShopping(); switchTab("sec-shop"); showToast("Planning envoyé aux courses !");
+}
+function renderShopping() {
+  const people = getPeopleCount();
+  const mult = getStoreMultiplier();
+  document.getElementById("sumMealsCount").textContent = state.selectedMeals.length;
+  document.getElementById("sumPeopleCount").textContent = people;
+  updateHeaderBadge();
+  const mealsBox = document.getElementById("selectedMealsList"); const shopBox = document.getElementById("shoppingListContainer");
+  if (state.selectedMeals.length === 0) {
+    document.getElementById("sumBudget").textContent = "0.00 €";
+    mealsBox.innerHTML = `<p class="sub">Aucun repas sélectionné.</p>`;
+    shopBox.innerHTML = `<p class="sub">Ta liste apparaîtra ici.</p>`;
+    return;
+  }
+  let total = 0; const ingMap = {};
+  mealsBox.innerHTML = state.selectedMeals.map((item, idx) => {
+    const r = state.recipes.find(x => x.id === item.recipeId); if (!r) return "";
+    const qty = item.qty || 1; const mealMult = people * (item.batch ? 2 : 1) * qty;
+    total += r.price * mealMult * mult;
+    r.ingredients.forEach(ing => { const k = ing.toLowerCase(); ingMap[k] = (ingMap[k] || 0) + mealMult; });
+    return `<div class="selected-meal-row"><div class="meal-info-left">${renderThumb(r)}<div><strong>${r.title}</strong>${qty > 1 ? `<span class="qty-pill">×${qty}</span>` : ""}${r.course === "dessert" ? `<span class="dessert-pill">Dessert</span>` : ""}</div></div><button type="button" onclick="state.selectedMeals.splice(${idx},1);saveState();renderShopping();" style="background:none;border:none;color:#EF4444;font-weight:bold;cursor:pointer;">✕</button></div>`;
+  }).join("");
+  const keys = Object.keys(ingMap);
+  shopBox.innerHTML = keys.map(k => {
+    const owned = !!state.ownedIngredients[k];
+    return `<div class="shop-item ${owned ? 'owned' : ''}"><span class="shop-name">${k.charAt(0).toUpperCase() + k.slice(1)} <small style="color:var(--muted);">(x${ingMap[k]} port.)</small></span><button class="jai-btn" type="button" onclick="state.ownedIngredients['${escapeAttr(k)}']=!state.ownedIngredients['${escapeAttr(k)}'];saveState();renderShopping();">J'ai</button></div>`;
+  }).join("");
+  document.getElementById("sumBudget").textContent = `${total.toFixed(2)} €`;
+}
+function clearSelection() { state.selectedMeals = []; saveState(); renderShopping(); }
+function sharePlan(channel) {
+  const txt = "🍽️ Menu La Tablée :\n" + state.selectedMeals.map(m => { const r = state.recipes.find(x => x.id === m.recipeId); return r ? `- ${r.title}` : ""; }).filter(Boolean).join("\n");
+  if (channel === "whatsapp") window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+  else { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); showToast("Copié !"); } catch (e) {} document.body.removeChild(ta); }
+}
+function switchTab(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.getElementById("nav-" + id).classList.add("active");
+  if (id === "sec-swipe") renderSwipe();
+  if (id === "sec-plan") renderPlan();
+  if (id === "sec-add") { renderFavorites(); renderBudgetRecipes(); }
+  if (id === "sec-shop") renderShopping();
+}
+
+loadState();
+setMode(state.mode);
+document.getElementById("groupCountVal").textContent = state.groupCount;
+renderFridgeAndFilters();
+renderStores();
+renderLoyaltyUI();
+updateBudgetUI();
+renderSwipe();
+renderPlan();
+renderFavorites();
+renderBudgetRecipes();
+renderShopping();
+
+// Manifeste PWA léger pour l'installation sur l'écran d'accueil
+try {
+  const manifest = {
+    name: "La Tablée",
+    short_name: "La Tablée",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#F8F9FA",
+    theme_color: "#FF6B4A"
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+  const link = document.getElementById("pwaManifestLink");
+  if (link) link.href = URL.createObjectURL(blob);
+} catch (e) {}
+</script>
+</body>
+</html>
